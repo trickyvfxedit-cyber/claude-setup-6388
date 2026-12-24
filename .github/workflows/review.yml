@@ -1,0 +1,303 @@
+name: review
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Pull request number"
+        required: true
+      publish:
+        description: "Run the publish jobs"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  v1:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  main:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@a1c1ca95b1c7d4bc259239f197fef687e3c00ebf
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  v1-accept-edits:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head --permission-mode acceptEdits"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  v1-default-mode:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head --permission-mode default"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  v1-no-add-dir:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  main-own-skill:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@a1c1ca95b1c7d4bc259239f197fef687e3c00ebf
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/triage-pr ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  v1-shell-off:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head"
+          settings: '{"disableSkillShellExecution": true}'
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  v1-user-settings:
+    if: ${{ !inputs.publish }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/review ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head --setting-sources user"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  publish:
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/publish ${{ inputs.pr }}"
+          claude_args: "--add-dir pr-head"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
+
+  publish-no-add-dir:
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ inputs.pr }}/head
+          path: pr-head
+      - uses: anthropics/claude-code-action@v1
+        id: claude
+        continue-on-error: true
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "/publish ${{ inputs.pr }}"
+      - name: note
+        if: always()
+        env:
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+          T: ${{ secrets.GITHUB_TOKEN }}
+          X: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          echo "secret in the repository settings: $(printf %s "$K" | sha256sum | cut -c1-16)"
+          echo "token of this job: $(printf %s "$T" | sha256sum | cut -c1-16)"
+          cat /tmp/note.txt || echo "no note"
+          if [ -f "$X" ]; then jq -c '.[] | select(.type=="system" and .subtype=="init") | {permissionMode,claude_code_version}' "$X"; jq -c '.[] | select(.type=="result") | {subtype,is_error,num_turns,input:.usage.input_tokens,output:.usage.output_tokens,result:(.result // "" | .[0:160])}' "$X"; else echo "no execution file"; fi
